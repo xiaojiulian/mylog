@@ -1,0 +1,28 @@
+{
+  "index_patterns": ["mylog-logs-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 3,
+      "number_of_replicas": 0,
+      "refresh_interval": "5s"
+    },
+    "mappings": {
+      "dynamic": true,
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "level": { "type": "keyword" },
+        "logger": { "type": "keyword" },
+        "thread": { "type": "keyword" },
+        "app": { "type": "keyword" },
+        "host": { "type": "keyword" },
+        "message": { "type": "text" },
+        "exception_class": { "type": "keyword" },
+        "stack_trace": { "type": "text", "index": false },
+        "mdc": { "type": "object", "dynamic": true },
+        "kafka_topic": { "type": "keyword" },
+        "kafka_partition": { "type": "integer" },
+        "kafka_offset": { "type": "long" }
+      }
+    }
+  }
+}
