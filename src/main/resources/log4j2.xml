@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  采样端 log4j2 配置：本地控制台 + KafkaLogAppender(自定义插件)。
+  连接参数支持环境变量覆盖，例如：
+    export KAFKA_BOOTSTRAP=localhost:9092
+    export KAFKA_TOPIC=app-logs
+-->
+<Configuration status="WARN" name="MyLog">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level [%t] %c{1} - %msg%n"/>
+        </Console>
+
+        <KafkaLogAppender name="Kafka"
+                          bootstrapServers="${env:KAFKA_BOOTSTRAP:-localhost:9092}"
+                          topic="${env:KAFKA_TOPIC:-app-logs}"
+                          app="${env:APP_NAME:-mylog-producer}"
+                          lingerMs="20"
+                          batchSizeBytes="16384"/>
+    </Appenders>
+
+    <Loggers>
+        <!-- Kafka 客户端自身的日志不打回 Kafka，避免回环 -->
+        <Logger name="org.apache.kafka" level="WARN"/>
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="Kafka"/>
+        </Root>
+    </Loggers>
+</Configuration>
